@@ -1,0 +1,1 @@
+Fixed client.java to store and display the full response received from the server instead of only showing the character count. This was done by putting the incoming data into a string and printing that string.

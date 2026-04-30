@@ -70,13 +70,22 @@ public class Client {
                 if (worker.getError() != null) {
                     System.out.printf("[%02d] ERROR after %.3f ms -> %s%n",
                             worker.getIndex(), worker.getElapsedMs(), worker.getError());
-                } else {
+                } 
+                else
+                {
                     System.out.printf("[%02d] Turn-around: %.3f ms - received %,d chars%n",
                             worker.getIndex(), worker.getElapsedMs(), worker.getCharsReceived());
+                    
+                    //added response
+                    System.out.println("Server Result: ");
+                    System.out.println(worker.getResponse());
+                    System.out.println("-------------------");
+                    
+                    
                     total += worker.getElapsedMs();
                     ok++;
                 }
-            }
+            }//for
 
             System.out.println("\nSummary");
             System.out.println("-------");
@@ -124,6 +133,9 @@ public class Client {
         private double elapsedMs;
         private int charsReceived;
         private String error;
+      
+        //added response
+      private String response ="";
 
         RequestWorker(int index, String host, int port, String command, int timeoutMs) {
             this.index = index;
@@ -150,13 +162,20 @@ public class Client {
                 bw.flush();
 
                 socket.shutdownOutput();
-
-                char[] buf = new char[8192];
-                int n;
-
-                while ((n = br.read(buf)) != -1) {
-                    charsReceived += n;
-                }
+                
+                //added stringbuilder
+               StringBuilder result = new StringBuilder();
+               
+               char[]buf = new char[8192];
+               int n;
+               while((n= br.read(buf)) != -1 )
+               {
+            	   result.append(buf,0,n);
+            	   charsReceived += n;
+            	   
+               }//end while
+               
+               response = result.toString();
 
             } catch (Exception e) {
                 error = e.getMessage();
@@ -165,10 +184,14 @@ public class Client {
             long end = System.nanoTime();
             elapsedMs = (end - start) / 1_000_000.0;
         }
-
+        
+        
+       
         int getIndex() { return index; }
         double getElapsedMs() { return elapsedMs; }
         int getCharsReceived() { return charsReceived; }
+        //new getter
+        String getResponse() { return response; }
         String getError() { return error; }
     }
 }
